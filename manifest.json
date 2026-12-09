@@ -1,19 +1,12 @@
 {
-  "id": "/",
-  "name": "AL MAKKA EASYLOAD",
-  "short_name": "AL MAKKA",
-  "description": "Easyload and Shop Management App",
-  "start_url": "./",
-  "scope": "./",
-  "display": "standalone",
   "background_color": "#ffffff",
-  "theme_color": "#0b6b45",
-  "icons": [
-    {
-      "src": "./icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    }
-  ]
+  "dir": "ltr",
+  "display": "standalone",
+  "name": "AL MAKKA EASYLOAD",
+  "orientation": "any",
+  "scope": "/",
+  "short_name": "AL MAKKA",
+  "start_url": "/",
+  "theme_color": "#ffffff",
+  "description": "Easyload, mobile packages and shop transaction management app."
 }
