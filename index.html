@@ -30,6 +30,14 @@ table{width:100%;border-collapse:collapse;font-size:13px;min-width:760px}th,td{p
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
+  <script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js")
+      .catch((error) => console.error("Service Worker registration failed:", error));
+  });
+}
+</script>
 <body>
 <header><h1 id="shopTitle">AL MAKKA COMMUNICATION</h1><p>Easyload • Mobile Packages • Send / Received • Commission Record</p></header>
 <section id="loginPanel" class="panel" style="max-width:460px;margin:24px auto">
