@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="ur">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AL MAKKA COMMUNICATION</title>
+<style>
+:root{--navy:#12345a;--blue:#1769aa;--light:#eef4fa;--ink:#172536;--green:#16834a;--red:#bd3434}
+*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:var(--ink);font-family:Arial,sans-serif}
+header{background:linear-gradient(120deg,#12345a,#1976b9);color:white;padding:22px 16px;text-align:center}
+header h1{margin:0 0 6px;font-size:25px}header p{margin:0;font-size:13px}
+main{max-width:1100px;margin:18px auto;padding:0 12px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+button,.tab{border:0;border-radius:8px;padding:10px 14px;background:var(--blue);color:white;font-weight:600;cursor:pointer}
+button.secondary,.tab{background:#dce8f4;color:#12345a}.tab.active{background:var(--navy);color:white}
+.panel{background:white;border-radius:12px;padding:16px;margin-bottom:14px;box-shadow:0 2px 12px #102c4b12}
+h2{font-size:19px;margin:0 0 14px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+label{display:block;font-size:13px;font-weight:700;margin-bottom:5px}
+input,select,textarea{width:100%;padding:10px;border:1px solid #c9d4df;border-radius:7px;font-size:15px;background:white;color:#172536}
+textarea{min-height:40px;resize:vertical}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.stat{background:var(--light);padding:13px;border-radius:9px}.stat small{display:block;color:#52677d}.stat strong{font-size:20px;display:block;margin-top:5px}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:760px}th,td{padding:9px;border-bottom:1px solid #e1e7ee;text-align:left}th{background:#eaf1f8}
+.table-wrap{overflow:auto}.hidden{display:none}.muted{color:#66798d;font-size:13px}.danger{background:var(--red)}.green{background:var(--green)}
+@media(max-width:720px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}header h1{font-size:21px}}
+@media(max-width:430px){.grid{grid-template-columns:1fr}}
+@media print{body{background:white}header{background:white;color:#12345a;border-bottom:2px solid #12345a}.no-print,nav,.actions{display:none!important}.panel{box-shadow:none;border:1px solid #ddd;break-inside:avoid}main{max-width:none;margin:0}.table-wrap{overflow:visible}table{min-width:0;font-size:10px}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<header><h1 id="shopTitle">AL MAKKA COMMUNICATION</h1><p>Easyload • Mobile Packages • Send / Received • Commission Record</p></header>
+<section id="loginPanel" class="panel" style="max-width:460px;margin:24px auto">
+<h2>AL MAKKA COMMUNICATION — Login</h2>
+<p class="muted">اپنے Gmail اور Password سے Login کریں۔</p>
+<div style="margin:12px 0"><label>Gmail</label><input id="loginEmail" type="email" autocomplete="username" placeholder="yourname@gmail.com"></div>
+<div style="margin:12px 0"><label>Password</label><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Password"></div>
+<div class="actions"><button id="loginBtn">Login</button><button id="registerBtn" type="button" class="secondary">New User Register</button></div>
+<p id="loginMessage" class="muted" aria-live="polite"></p>
+</section>
+<section id="registerPanel" class="panel hidden" style="max-width:460px;margin:24px auto">
+<h2>New Shop Registration</h2>
+<p class="muted">اپنی دکان کا نام، Gmail اور Password درج کرکے نیا اکاؤنٹ بنائیں۔</p>
+<div style="margin:12px 0"><label>Shop Name</label><input id="registerShopName" type="text" maxlength="80" placeholder="اپنی دکان کا نام لکھیں"></div>
+<div style="margin:12px 0"><label>Gmail</label><input id="registerEmail" type="email" autocomplete="username" placeholder="yourname@gmail.com"></div>
+<div style="margin:12px 0"><label>Password</label><input id="registerPassword" type="password" autocomplete="new-password" placeholder="کم از کم 6 حروف"></div>
+<div class="actions"><button id="createAccountBtn">Register</button><button id="backToLoginBtn" type="button" class="secondary">Back to Login</button></div>
+<p id="registerMessage" class="muted" aria-live="polite"></p>
+</section>
+<div id="appArea" class="hidden">
+<main>
+<nav class="no-print">
+<button class="tab active" data-tab="entry">New Entry</button>
+<button class="tab" data-tab="history">Transaction History</button>
+<button class="tab" data-tab="packages">Packages</button>
+<button class="tab" data-tab="backup">Backup / Settings</button><button id="logoutBtn" class="danger" style="margin-left:auto">Logout</button>
+</nav>
+
+<section id="entry" class="page">
+<div class="panel">
+<h2>New Transaction / نئی انٹری</h2>
+<div class="grid">
+<div><label>Customer Number</label><input id="customer" inputmode="tel" placeholder="03xxxxxxxxx"></div>
+<div><label>Direction</label><select id="direction"><option value="Send">Send</option><option value="Received">Received</option></select></div>
+<div><label>Transaction Type</label><select id="type"><option>Easyload</option><option>Package</option><option>Cash</option><option>Other</option></select></div>
+<div><label>Company</label><select id="company"><option>Jazz</option><option>Zong</option><option>Telenor</option><option>Ufone</option><option>JazzCash</option><option>Easypaisa</option><option>Other</option></select></div>
+<div><label>Package Name (optional)</label><input id="packageName" list="packageOptions" placeholder="Package name"><datalist id="packageOptions"></datalist></div>
+<div><label>Amount (Rs.)</label><input id="amount" type="number" min="0" step="0.01" placeholder="0"></div>
+<div><label>Commission (Rs.)</label><input id="commission" type="number" min="0" step="0.01" placeholder="0"></div>
+<div style="grid-column:span 2"><label>Note</label><input id="note" placeholder="Optional note"></div>
+</div>
+<div class="actions"><button id="saveEntry">Save Transaction</button><button class="secondary" id="clearEntry">Clear</button></div>
+<p class="muted" id="cloudStatus">Cloud connection status: checking...</p>
+</div>
+<div class="panel"><h2>Summary / حساب</h2><div class="stats">
+<div class="stat"><small>Today Transactions</small><strong id="todayCount">0</strong></div>
+<div class="stat"><small>Today Amount</small><strong id="todayAmount">Rs. 0</strong></div>
+<div class="stat"><small>This Month Amount</small><strong id="monthAmount">Rs. 0</strong></div>
+<div class="stat"><small>Total Commission</small><strong id="totalCommission">Rs. 0</strong></div>
+</div></div>
+</section>
+
+<section id="history" class="page hidden">
+<div class="panel">
+<h2>Transaction History / ریکارڈ</h2>
+<div class="grid no-print">
+<div><label>Search Number / Company / Package</label><input id="search" placeholder="Search..."></div>
+<div><label>From Date</label><input id="fromDate" type="date"></div>
+<div><label>To Date</label><input id="toDate" type="date"></div>
+</div>
+<div class="actions no-print"><button id="exportCsv">Export CSV</button><button id="printHistory" class="secondary">Print / Save PDF</button></div>
+<div class="table-wrap"><table><thead><tr><th>Date</th><th>Number</th><th>Direction</th><th>Type</th><th>Company</th><th>Package</th><th>Amount</th><th>Commission</th><th>Note</th><th class="no-print">Action</th></tr></thead><tbody id="historyRows"></tbody></table></div>
+<p id="historyEmpty" class="muted">ابھی کوئی انٹری موجود نہیں۔</p>
+</div></section>
+
+<section id="packages" class="page hidden">
+<div class="panel">
+<h2>Package List / پیکجز</h2>
+<div class="grid">
+<div><label>Company</label><select id="pCompany"><option>Jazz</option><option>Zong</option><option>Telenor</option><option>Ufone</option><option>Other</option></select></div>
+<div><label>Package Name</label><input id="pName" placeholder="Package name"></div>
+<div><label>Price (Rs.)</label><input id="pPrice" type="number" min="0" step="0.01" placeholder="0"></div>
+<div><label>Commission (Rs.)</label><input id="pCommission" type="number" min="0" step="0.01" placeholder="0"></div>
+</div>
+<div class="actions"><button id="savePackage">Save Package</button></div>
+<div class="table-wrap" style="margin-top:14px"><table><thead><tr><th>Company</th><th>Package Name</th><th>Price</th><th>Commission</th><th class="no-print">Action</th></tr></thead><tbody id="packageRows"></tbody></table></div>
+<p id="packageEmpty" class="muted">ابھی کوئی پیکج شامل نہیں کیا گیا۔</p>
+</div></section>
+
+<section id="backup" class="page hidden">
+<div class="panel">
+<h2>Backup / Settings</h2>
+<p>اپنا ڈیٹا محفوظ رکھنے کے لیے وقتاً فوقتاً JSON Backup ڈاؤن لوڈ کریں۔ یہ فائل دوسرے کمپیوٹر پر Restore کی جا سکتی ہے۔</p>
+<div class="actions"><button id="backupBtn">Download Backup</button><button class="secondary" id="restoreBtn">Restore Backup</button><input id="restoreFile" type="file" accept="application/json" class="hidden"></div>
+<p class="muted">Cloud Sync: Login کے بعد ڈیٹا Supabase میں محفوظ ہوگا۔ دونوں Tables پر RLS Policies فعال رہیں۔ Backup بھی باقاعدگی سے ڈاؤن لوڈ کریں۔</p>
+</div></section>
+</main>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const read=(k,d=[])=>{try{return JSON.parse(localStorage.getItem(k))||d}catch{return d}};
+let transactions=[],packages=[];
+const SUPABASE_URL='https://dxeczkwvykvizwykehkd.supabase.co'; // Project URL only; do not add /rest/v1/
+const SUPABASE_KEY='sb_publishable_k7kNxhRRb2MFGdBYtQWV6w_GVRO0d1e';
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{
+  global:{headers:{apikey:SUPABASE_KEY}}
+});
+let currentUser=null;
+const money=n=>'Rs. '+(Number(n)||0).toLocaleString('en-PK',{maximumFractionDigits:2});
+const userStorageKey=(kind)=>currentUser?`alm_${kind}_${currentUser.id}`:`alm_${kind}_guest`;
+const persist=()=>{localStorage.setItem(userStorageKey('transactions'),JSON.stringify(transactions));localStorage.setItem(userStorageKey('packages'),JSON.stringify(packages));render()};
+function setMessage(msg,isError=false){$('loginMessage').textContent=msg;$('loginMessage').style.color=isError?'#bd3434':'#16834a'}
+async function loadCloudData(){
+ if(!currentUser)return;
+ $('cloudStatus').textContent='Cloud data loading...';
+ const [txRes,pkgRes]=await Promise.all([
+  sb.from('transactions').select('*').eq('user_id',currentUser.id),
+  sb.from('packages').select('*').eq('user_id',currentUser.id)
+ ]);
+ if(txRes.error||pkgRes.error){const e=txRes.error||pkgRes.error;$('cloudStatus').textContent='Cloud read error ('+(e.code||e.status||'unknown')+'): '+e.message+' — '+(e.details||e.hint||'');return}
+ transactions=txRes.data||[];packages=pkgRes.data||[];persist();
+ $('cloudStatus').textContent='Cloud connected — data synced.';
+}
+async function showApp(user){
+ currentUser=user;
+ $('shopTitle').textContent=user.user_metadata?.shop_name||'AL MAKKA COMMUNICATION';
+ transactions=read(userStorageKey('transactions'));
+ packages=read(userStorageKey('packages'));
+ $('loginPanel').classList.add('hidden');
+ $('appArea').classList.remove('hidden');
+ render();
+ await loadCloudData();
+}
+// Enter key: submit Login from Gmail or Password fields
+function showLoginPanel(message=''){
+ $('registerPanel').classList.add('hidden');
+ $('loginPanel').classList.remove('hidden');
+ $('registerMessage').textContent='';
+ $('loginMessage').textContent=message;
+}
+$('registerBtn').onclick=()=>{
+ $('loginPanel').classList.add('hidden');
+ $('registerPanel').classList.remove('hidden');
+ $('registerMessage').textContent='';
+};
+$('backToLoginBtn').onclick=()=>showLoginPanel();
+['loginEmail','loginPassword'].forEach(id=>{
+ $(id).addEventListener('keydown',event=>{
+  if(event.key==='Enter'){event.preventDefault();$('loginBtn').click();}
+ });
+});
+$('loginBtn').onclick=async()=>{
+ const email=$('loginEmail').value.trim(),password=$('loginPassword').value;
+ if(!email||!password){setMessage('Gmail اور Password درج کریں۔',true);return}
+ $('loginBtn').disabled=true;setMessage('Login ہو رہا ہے...');
+ const {data,error}=await sb.auth.signInWithPassword({email,password});
+ $('loginBtn').disabled=false;
+ if(error){setMessage('Login Error: '+error.message,true);return}
+ setMessage('Login کامیاب۔');await showApp(data.user);
+};
+$('createAccountBtn').onclick=async()=>{
+ const email=$('registerEmail').value.trim();
+ const password=$('registerPassword').value;
+ const shopName=$('registerShopName').value.trim();
+ const msg=(value,isError=false)=>{ $('registerMessage').textContent=value; $('registerMessage').style.color=isError?'#bd3434':'#16834a'; };
+ if(!shopName){msg('اپنی دکان کا نام درج کریں۔',true);return}
+ if(!email||!password){msg('Gmail اور Password درج کریں۔',true);return}
+ if(password.length<6){msg('Password کم از کم 6 حروف کا ہونا چاہیے۔',true);return}
+ $('createAccountBtn').disabled=true;msg('نیا اکاؤنٹ بنایا جا رہا ہے...');
+ const {data,error}=await sb.auth.signUp({email,password,options:{data:{shop_name:shopName}}});
+ $('createAccountBtn').disabled=false;
+ if(error){msg('Register Error: '+error.message,true);return}
+ $('registerEmail').value='';$('registerPassword').value='';$('registerShopName').value='';
+ showLoginPanel(data.session&&data.user
+  ? 'Registration کامیاب! اب اپنے Gmail اور Password سے Login کریں۔'
+  : 'Registration کامیاب! Gmail کا Inbox کھول کر confirmation link پر کلک کریں، پھر یہاں Gmail اور Password سے Login کریں۔');
+};
+['registerShopName','registerEmail','registerPassword'].forEach(id=>{
+ $(id).addEventListener('keydown',event=>{
+  if(event.key==='Enter'){event.preventDefault();$('createAccountBtn').click();}
+ });
+});
+$('logoutBtn').onclick=async()=>{
+ const {error}=await sb.auth.signOut();if(error){alert(error.message);return}
+ currentUser=null;transactions=[];packages=[];render();$('appArea').classList.add('hidden');$('loginPanel').classList.remove('hidden');setMessage('Logout ہوگیا۔');
+};
+sb.auth.getSession().then(async({data,error})=>{if(error){setMessage(error.message,true);return}if(data.session)await showApp(data.session.user)});
+function switchTab(tab){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('hidden',x.id!==tab));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));if(tab==='history')renderHistory()}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
+function clearEntry(){['customer','packageName','amount','commission','note'].forEach(x=>$(x).value='');$('direction').value='Send';$('type').value='Easyload'}
+$('clearEntry').onclick=clearEntry;
+$('saveEntry').onclick=async()=>{let amount=Number($('amount').value),commission=Number($('commission').value);if(!amount||amount<0){alert('Amount درج کریں');return}
+if(!currentUser){alert('پہلے Login کریں۔');return}
+const record={user_id:currentUser.id,customer_number:$('customer').value.trim(),direction:$('direction').value,transaction_type:$('type').value,company:$('company').value,package_name:$('packageName').value.trim(),amount,note:$('note').value.trim(),commission};
+const {data,error}=await sb.from('transactions').insert(record).select().single();if(error){alert('Save error ('+(error.code||error.status||'unknown')+'): '+error.message+'\n'+(error.details||error.hint||''));return}
+transactions.unshift(data);persist();clearEntry();alert('Transaction Cloud میں محفوظ ہوگئی۔')};
+$('savePackage').onclick=async()=>{let name=$('pName').value.trim(),price=Number($('pPrice').value),commission=Number($('pCommission').value);if(!name||!price){alert('Package name اور price درج کریں');return}
+if(!currentUser){alert('پہلے Login کریں۔');return}
+const record={user_id:currentUser.id,company:$('pCompany').value,package_name:name,price,commission};
+const {data,error}=await sb.from('packages').insert(record).select().single();if(error){alert('Save error ('+(error.code||error.status||'unknown')+'): '+error.message+'\n'+(error.details||error.hint||''));return}
+packages.push(data);persist();$('pName').value=$('pPrice').value=$('pCommission').value='';alert('Package Cloud میں محفوظ ہوگیا۔')};
+function render(){renderHistory();renderPackages();renderSummary();$('packageOptions').innerHTML=packages.map(p=>`<option value="${esc(p.package_name)}">`).join('')}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderHistory(){let q=($('search')?.value||'').toLowerCase(),from=$('fromDate')?.value||'',to=$('toDate')?.value||'';let rows=transactions.filter(t=>{let d=(t.created_at||'').slice(0,10);return (!q||[t.customer_number,t.company,t.package_name,t.transaction_type,t.direction].join(' ').toLowerCase().includes(q))&&(!from||d>=from)&&(!to||d<=to)});$('historyRows').innerHTML=rows.map(t=>`<tr><td>${new Date(t.created_at).toLocaleString()}</td><td>${esc(t.customer_number)}</td><td>${esc(t.direction)}</td><td>${esc(t.transaction_type)}</td><td>${esc(t.company)}</td><td>${esc(t.package_name)}</td><td>${money(t.amount)}</td><td>${money(t.commission)}</td><td>${esc(t.note)}</td><td class="no-print"><button class="danger" onclick="deleteTx(${t.id})">Delete</button></td></tr>`).join('');$('historyEmpty').style.display=rows.length?'none':'block'}
+window.deleteTx=async id=>{if(confirm('کیا یہ انٹری Delete کرنی ہے؟')){const {error}=await sb.from('transactions').delete().eq('id',id).eq('user_id',currentUser.id);if(error){alert('Delete error: '+error.message);return}transactions=transactions.filter(t=>t.id!==id);persist()}};
+function renderPackages(){$('packageRows').innerHTML=packages.map(p=>`<tr><td>${esc(p.company)}</td><td>${esc(p.package_name)}</td><td>${money(p.price)}</td><td>${money(p.commission)}</td><td class="no-print"><button class="danger" onclick="deletePkg(${p.id})">Delete</button></td></tr>`).join('');$('packageEmpty').style.display=packages.length?'none':'block'}
+window.deletePkg=async id=>{if(confirm('کیا یہ Package Delete کرنا ہے؟')){const {error}=await sb.from('packages').delete().eq('id',id).eq('user_id',currentUser.id);if(error){alert('Delete error: '+error.message);return}packages=packages.filter(p=>p.id!==id);persist()}};
+function renderSummary(){let now=new Date(),today=now.toISOString().slice(0,10),month=today.slice(0,7),todayRows=transactions.filter(t=>(t.created_at||'').slice(0,10)===today),monthRows=transactions.filter(t=>(t.created_at||'').slice(0,7)===month);$('todayCount').textContent=todayRows.length;$('todayAmount').textContent=money(todayRows.reduce((a,t)=>a+Number(t.amount||0),0));$('monthAmount').textContent=money(monthRows.reduce((a,t)=>a+Number(t.amount||0),0));$('totalCommission').textContent=money(transactions.reduce((a,t)=>a+Number(t.commission||0),0))}
+['search','fromDate','toDate'].forEach(id=>$(id).addEventListener('input',renderHistory));
+$('printHistory').onclick=()=>window.print();
+$('exportCsv').onclick=()=>{let cols=['created_at','customer_number','direction','transaction_type','company','package_name','amount','commission','note'];let lines=[cols.join(','),...transactions.map(t=>cols.map(c=>'"'+String(t[c]??'').replace(/"/g,'""')+'"').join(','))];download('AL_MAKKA_transactions.csv','text/csv;charset=utf-8', '\ufeff'+lines.join('\n'))};
+function download(name,type,data){let a=document.createElement('a'),url=URL.createObjectURL(new Blob([data],{type}));a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
+$('backupBtn').onclick=()=>download('AL_MAKKA_backup.json','application/json',JSON.stringify({transactions,packages},null,2));
+$('restoreBtn').onclick=()=>$('restoreFile').click();
+$('restoreFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let d=JSON.parse(await f.text());if(!Array.isArray(d.transactions)||!Array.isArray(d.packages))throw Error();if(!confirm('موجودہ ڈیٹا کی جگہ Backup Restore ہوگا۔ جاری رکھیں؟'))return;transactions=d.transactions;packages=d.packages;persist();alert('Backup Restore ہوگیا۔')}catch{alert('Backup فائل درست نہیں۔')}e.target.value=''};
+render();
+</script>
+</body></html>
